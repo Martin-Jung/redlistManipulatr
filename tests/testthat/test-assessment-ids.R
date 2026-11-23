@@ -25,6 +25,49 @@ test_that("RL_sp_list retains latest assessment IDs", {
   expect_equal(result$binomial, "Panthera leo")
 })
 
+test_that("RL_sp_list retains the available taxonomic ranks", {
+  testthat::local_mocked_bindings(
+    rl_version = function(key) "test-version",
+    rl_kingdom = function(kingdom = NULL, key = NULL, all = TRUE, ...) {
+      if (is.null(kingdom)) {
+        return(list(kingdom_names = "ANIMALIA"))
+      }
+      list(assessments = data.frame(
+        sis_taxon_id = 123L,
+        assessment_id = 456L,
+        taxon_scientific_name = "Panthera leo",
+        red_list_category_code = "LC",
+        phylum = "Chordata",
+        class = "Mammalia",
+        order = "Carnivora",
+        family = "Felidae",
+        genus = "Panthera",
+        infra_rank = NA_character_,
+        infra_name = NA_character_,
+        stringsAsFactors = FALSE
+      ))
+    },
+    .package = "rredlist"
+  )
+
+  result_all <- RL_sp_list(
+    key = "test-key",
+    retain.taxonomic.info = "all"
+  )
+  result_some <- RL_sp_list(
+    key = "test-key",
+    retain.taxonomic.info = "some"
+  )
+
+  expect_named(result_all, c(
+    "taxonid", "assessment_id", "kingdom", "phylum", "class", "order",
+    "family", "genus", "binomial", "infra_rank", "infra_name", "category"
+  ))
+  expect_equal(result_all$phylum, "Chordata")
+  expect_equal(result_all$class, "Mammalia")
+  expect_equal(result_some$class, "Mammalia")
+})
+
 test_that("RL_sp_list limits results using only the required pages", {
   queried_pages <- integer()
   testthat::local_mocked_bindings(

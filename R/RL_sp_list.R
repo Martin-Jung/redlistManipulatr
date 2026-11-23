@@ -3,11 +3,11 @@
 #' @author Matt Lewis, \email{matthewlewis896@@gmail.com} and Martin Jung
 
 #' @param key IUCN Red List API key. Defaults to \code{Sys.getenv("IUCN_REDLIST_KEY")}. Set \code{IUCN_REDLIST_KEY} in your \code{.Renviron} file or pass a key explicitly. API keys are available through the account page at \url{https://api.iucnredlist.org/}.
-#' @param retain.taxonomic.info Which available taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class, when supplied), or \code{"none"}. The current summary endpoint supplies Kingdom only. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.
+#' @param retain.taxonomic.info Which available taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class, when supplied), or \code{"none"}. Taxonomic fields not supplied by the summary endpoint are omitted. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.
 #' @param retain.population Logical. Retain population information if supplied by the endpoint. The current summary endpoint does not provide this field, so requesting it produces a warning. Defaults to \code{FALSE}.
 #' @param retain.category Logical. Include the Red List assessment category. Defaults to \code{TRUE}.
 #' @param limit Maximum number of species to return. Must be a positive whole number. Defaults to \code{NULL}, which retrieves all species.
-#' @return A \code{data.frame} with one row per assessment and, depending on the options and fields supplied by the API, columns for taxon ID (\code{taxonid}), latest assessment ID (\code{assessment_id}), Kingdom, scientific name (\code{binomial}), and category.
+#' @return A \code{data.frame} with one row per assessment and, depending on the options and fields supplied by the API, columns for taxon ID (\code{taxonid}), latest assessment ID (\code{assessment_id}), available taxonomic ranks, scientific name (\code{binomial}), and category.
 #' @details This function returns the latest global summaries. The \code{assessment_id} column can be passed to ID-mode queries in \code{RL_fetch()} and \code{RL_threats()}. For structured population fields from full assessment records, use \code{RL_population()} with assessment IDs.
 #' @export
 
@@ -114,6 +114,12 @@ RL_sp_list <-
       category = assessments$red_list_category_code,
       stringsAsFactors = FALSE
     )
+    optional.taxonomic.columns <- c(
+      "phylum", "class", "order", "family", "genus", "infra_rank", "infra_name"
+    )
+    for (column in intersect(optional.taxonomic.columns, colnames(assessments))) {
+      species_df[[column]] <- assessments[[column]]
+    }
 
     if (retain.taxonomic.info == "some") {
       taxonomic.columns <- c("taxonid", "kingdom", "class", "binomial")

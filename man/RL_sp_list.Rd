@@ -15,7 +15,7 @@ RL_sp_list(
 \arguments{
 \item{key}{IUCN Red List API key. Defaults to \code{Sys.getenv("IUCN_REDLIST_KEY")}. Set \code{IUCN_REDLIST_KEY} in your \code{.Renviron} file or pass a key explicitly. API keys are available through the account page at \url{https://api.iucnredlist.org/}.}
 
-\item{retain.taxonomic.info}{Which available taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class, when supplied), or \code{"none"}. The current summary endpoint supplies Kingdom only. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.}
+\item{retain.taxonomic.info}{Which available taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class, when supplied), or \code{"none"}. Taxonomic fields not supplied by the summary endpoint are omitted. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.}
 
 \item{retain.population}{Logical. Retain population information if supplied by the endpoint. The current summary endpoint does not provide this field, so requesting it produces a warning. Defaults to \code{FALSE}.}
 
@@ -24,7 +24,7 @@ RL_sp_list(
 \item{limit}{Maximum number of species to return. Must be a positive whole number. Defaults to \code{NULL}, which retrieves all species.}
 }
 \value{
-A \code{data.frame} with one row per assessment and, depending on the options and fields supplied by the API, columns for taxon ID (\code{taxonid}), latest assessment ID (\code{assessment_id}), Kingdom, scientific name (\code{binomial}), and category.
+A \code{data.frame} with one row per assessment and, depending on the options and fields supplied by the API, columns for taxon ID (\code{taxonid}), latest assessment ID (\code{assessment_id}), available taxonomic ranks, scientific name (\code{binomial}), and category.
 }
 \description{
 Retrieve the latest global assessment summary for species from the IUCN Red List API. The function combines the current kingdom-level summary endpoints.
