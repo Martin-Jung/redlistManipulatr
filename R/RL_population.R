@@ -6,7 +6,7 @@
 #' @param wait_time Non-negative number of seconds to wait between assessment requests. Defaults to \code{0.5}.
 #' @param quiet Logical. If \code{TRUE}, suppress the progress bar from \code{rredlist::rl_assessment_list()}. Defaults to \code{FALSE}.
 #' @return A \code{data.frame} with one row per requested assessment ID and columns for the population fields. Fields absent from an assessment are \code{NA}. Numeric population fields retain their source value and also have \code{_min} and \code{_max} columns; range values such as \code{"100-200"} are split across those columns. If \code{include.documentation = TRUE}, the result also contains \code{documentation_population}.
-#' @details The returned fields cover population trend; mature individuals; fragmentation and decline; subpopulation counts and trends; and past, future, and ongoing population change, reduction, and causes. Population values are taken from supplementary information in each full assessment record.
+#' @details The returned fields cover population trend; mature individuals; fragmentation and decline; subpopulation counts and trends; and past, future, and ongoing population change, reduction, and causes. Population values are taken from supplementary information in each full assessment record. If a request fails or an assessment is missing, the function warns and returns missing values for the affected IDs.
 #' @author Martin Jung
 #' @export
 RL_population <- function(ids,
@@ -37,12 +37,78 @@ RL_population <- function(ids,
   }
 
   ids <- as.integer(ids)
-  assessments <- rredlist::rl_assessment_list(
-    ids = ids,
-    key = key,
-    wait_time = wait_time,
-    quiet = quiet
+  request.failed <- FALSE
+  assessments <- tryCatch(
+    rredlist::rl_assessment_list(
+      ids = ids,
+      key = key,
+      wait_time = wait_time,
+      quiet = quiet
+    ),
+    error = function(err) {
+      request.failed <<- TRUE
+      warning(
+        paste0(
+          "Unable to retrieve population assessment details: ",
+          conditionMessage(err),
+          ". Returning missing population values for the affected assessments."
+        ),
+        call. = FALSE
+      )
+      NULL
+    }
   )
+
+  if (request.failed) {
+    assessments <- rep(list(NULL), length(ids))
+  } else if (is.null(assessments) || !is.list(assessments) || is.data.frame(assessments)) {
+    warning(
+      "The Red List API returned population assessments in an unexpected format. Returning missing population values.",
+      call. = FALSE
+    )
+    assessments <- rep(list(NULL), length(ids))
+  } else {
+    if (length(assessments) != length(ids)) {
+      warning(
+        paste0(
+          "The Red List API returned ", length(assessments),
+          " population assessment(s) for ", length(ids),
+          " requested ID(s); unmatched rows will contain missing population values."
+        ),
+        call. = FALSE
+      )
+    }
+    if (length(assessments) < length(ids)) {
+      assessments <- c(assessments, rep(list(NULL), length(ids) - length(assessments)))
+    } else if (length(assessments) > length(ids)) {
+      assessments <- assessments[seq_along(ids)]
+    }
+    failed.lookups <- which(vapply(assessments, is.null, logical(1)))
+    if (length(failed.lookups) > 0L) {
+      warning(
+        paste0(
+          "No population assessment was returned for requested ID(s): ",
+          paste(ids[failed.lookups], collapse = ", "),
+          ". Returning missing population values for those IDs."
+        ),
+        call. = FALSE
+      )
+    }
+    malformed.lookups <- which(!vapply(assessments, function(assessment) {
+      is.null(assessment) || (is.list(assessment) && !is.data.frame(assessment))
+    }, logical(1)))
+    if (length(malformed.lookups) > 0L) {
+      warning(
+        paste0(
+          "The Red List API returned malformed population data for requested ID(s): ",
+          paste(ids[malformed.lookups], collapse = ", "),
+          ". Returning missing population values for those IDs."
+        ),
+        call. = FALSE
+      )
+      assessments[malformed.lookups] <- rep(list(NULL), length(malformed.lookups))
+    }
+  }
 
   .population_assessments_to_df(
     assessments = assessments,

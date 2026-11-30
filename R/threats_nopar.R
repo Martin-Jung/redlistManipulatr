@@ -41,6 +41,19 @@ threats_nopar <-
         .rl_threats_from_assessment(assessment)
       },
       error = function(err) {
+        lookup.label <- if (query == "name") {
+          paste0("species '", species, "'")
+        } else {
+          paste0("assessment ID '", species, "'")
+        }
+        warning(
+          paste0(
+            "Unable to retrieve or process threat data for ", lookup.label, ": ",
+            conditionMessage(err),
+            ". Returning the no-threat placeholder for this record."
+          ),
+          call. = FALSE
+        )
         df <- temp_df[1L, , drop = FALSE]
         df$code <- "999"
 

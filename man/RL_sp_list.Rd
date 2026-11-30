@@ -9,28 +9,31 @@ RL_sp_list(
   retain.taxonomic.info = "some",
   retain.population = FALSE,
   retain.category = TRUE,
-  limit = NULL
+  limit = NULL,
+  wait_time = 0.5
 )
 }
 \arguments{
 \item{key}{IUCN Red List API key. Defaults to \code{Sys.getenv("IUCN_REDLIST_KEY")}. Set \code{IUCN_REDLIST_KEY} in your \code{.Renviron} file or pass a key explicitly. API keys are available through the account page at \url{https://api.iucnredlist.org/}.}
 
-\item{retain.taxonomic.info}{Which available taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class, when supplied), or \code{"none"}. Taxonomic fields not supplied by the summary endpoint are omitted. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.}
+\item{retain.taxonomic.info}{Which taxonomy fields to retain: \code{"all"}, \code{"some"} (Kingdom and Class), or \code{"none"}. When the summary endpoint omits ranks requested by \code{"all"}, full assessment details are queried to retrieve them. The taxon ID, latest assessment ID, and scientific name are always retained. Defaults to \code{"some"}.}
 
 \item{retain.population}{Logical. Retain population information if supplied by the endpoint. The current summary endpoint does not provide this field, so requesting it produces a warning. Defaults to \code{FALSE}.}
 
 \item{retain.category}{Logical. Include the Red List assessment category. Defaults to \code{TRUE}.}
 
 \item{limit}{Maximum number of species to return. Must be a positive whole number. Defaults to \code{NULL}, which retrieves all species.}
+
+\item{wait_time}{Number of seconds to wait between full-assessment requests when fetching missing taxonomy. Defaults to \code{0.5}, as recommended by IUCN.}
 }
 \value{
 A \code{data.frame} with one row per assessment and, depending on the options and fields supplied by the API, columns for taxon ID (\code{taxonid}), latest assessment ID (\code{assessment_id}), available taxonomic ranks, scientific name (\code{binomial}), and category.
 }
 \description{
-Retrieve the latest global assessment summary for species from the IUCN Red List API. The function combines the current kingdom-level summary endpoints.
+Retrieve the latest global assessment summary for species from the IUCN Red List API. The function queries each available kingdom and retrieves full assessment details only when needed to supply missing taxonomic ranks.
 }
 \details{
-This function returns the latest global summaries. The \code{assessment_id} column can be passed to ID-mode queries in \code{RL_fetch()} and \code{RL_threats()}. For structured population fields from full assessment records, use \code{RL_population()} with assessment IDs.
+This function returns the latest global summaries. If \code{retain.taxonomic.info = "all"} and the summary omits taxonomic ranks, the function queries each returned assessment for its full taxon details. This can take time for large lists; use \code{limit} to restrict the number of records or adjust \code{wait_time}. If a request fails, the function warns and returns the available summaries, leaving unavailable taxonomy as \code{NA}. The \code{assessment_id} column can be passed to ID-mode queries in \code{RL_fetch()} and \code{RL_threats()}. For structured population fields from full assessment records, use \code{RL_population()} with assessment IDs.
 }
 \author{
 Matt Lewis, \email{matthewlewis896@gmail.com} and Martin Jung

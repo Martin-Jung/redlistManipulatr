@@ -30,7 +30,7 @@ A \code{data.frame} with one row per requested assessment ID and columns for the
 Retrieve structured population fields from full IUCN Red List assessment records.
 }
 \details{
-The returned fields cover population trend; mature individuals; fragmentation and decline; subpopulation counts and trends; and past, future, and ongoing population change, reduction, and causes. Population values are taken from supplementary information in each full assessment record.
+The returned fields cover population trend; mature individuals; fragmentation and decline; subpopulation counts and trends; and past, future, and ongoing population change, reduction, and causes. Population values are taken from supplementary information in each full assessment record. If a request fails or an assessment is missing, the function warns and returns missing values for the affected IDs.
 }
 \author{
 Martin Jung

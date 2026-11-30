@@ -95,7 +95,22 @@ RL_fetch <-
       stop("You have supplied a number of CPU cores greater than the number available.")
     }
 
-    message("Using Red List version ", rredlist::rl_version(key = key))
+    red.list.version <- tryCatch(
+      rredlist::rl_version(key = key),
+      error = function(err) {
+        warning(
+          paste0(
+            "Unable to retrieve the Red List version: ", conditionMessage(err),
+            ". Continuing with the data requests."
+          ),
+          call. = FALSE
+        )
+        NULL
+      }
+    )
+    if (!is.null(red.list.version)) {
+      message("Using Red List version ", red.list.version)
+    }
     # Getting data (parallel or not)
     df <- list()
     batches <- c(seq(0, subset, 99), subset)

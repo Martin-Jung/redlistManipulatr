@@ -164,6 +164,19 @@ fetch_nopar <-
         df <- df
       },
       error = function(err) {
+        lookup.label <- if (query == "name") {
+          paste0("species '", species, "'")
+        } else {
+          paste0("assessment ID '", species, "'")
+        }
+        warning(
+          paste0(
+            "Unable to retrieve or process habitat data for ", lookup.label, ": ",
+            conditionMessage(err),
+            ". Returning missing habitat and elevation values for this record."
+          ),
+          call. = FALSE
+        )
         df<-df[1,]
         #but if this fails then just fill all the hab columns with 6s
         df[,which(colnames(df) == "iucn_1_1"):length(df)] <-
