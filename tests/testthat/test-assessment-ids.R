@@ -283,3 +283,20 @@ test_that("name queries use the latest species assessment lookup", {
 
   expect_equal(result$assessment_id, 456L)
 })
+
+test_that("a zero sleep duration never produces a negative sleep", {
+  testthat::local_mocked_bindings(
+    rl_assessment = function(id, key) {
+      list(sis_taxon_id = 123L, taxon = list(scientific_name = "Panthera leo"))
+    },
+    .package = "rredlist"
+  )
+
+  # Before the clamp, rnorm(0, 0.1) was negative about half the time and Sys.sleep() errored.
+  result <- threats_nopar(
+    x = rep(456, 20), key = "test-key", query = "ID",
+    subset = 1:20, sleep_dur = 0, verbose = 0
+  )
+  expect_equal(nrow(result), 20L)
+  expect_true(all(result$iucn_id == 123))
+})

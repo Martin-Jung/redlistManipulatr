@@ -30,13 +30,13 @@ library(redlistManipulatr)
 
 ### Getting a list of all species on the Red List
 
-`RL_sp_list()` retrieves the latest global assessment summary from the current kingdom-level endpoints in `rredlist`. The summary includes the SIS taxon ID, scientific name, Kingdom, and assessment category. The current endpoint does not provide the other taxonomic ranks or population information available from the retired endpoint.
+`RL_sp_list()` retrieves the latest global assessment summary from the current kingdom-level endpoints in `rredlist`. The summary includes the SIS taxon ID, latest assessment ID, scientific name, Kingdom, and assessment category. The summary endpoint does not provide the other taxonomic ranks or population information available from the retired endpoint.
 
 The function reads the API key by default from `Sys.getenv("IUCN_REDLIST_KEY")`. Set `IUCN_REDLIST_KEY=your.api.key` in your `.Renviron` file, or pass `key` explicitly. API keys are available through the account page at <https://api.iucnredlist.org/>.
 
 The `retain.category` parameter controls whether the assessment category is included. `retain.population` is retained for compatibility, but the current summary endpoint does not provide population information; requesting it produces a warning. Use `RL_population()` with assessment IDs to retrieve structured population fields from full assessment records.
 
-`retain.taxonomic.info` controls which available taxonomic fields are retained: all available fields (`"all"`), Kingdom and Class when supplied (`"some"`), or none (`"none"`). The current summary endpoint supplies Kingdom only. The taxon ID and scientific name are always returned.
+`retain.taxonomic.info` controls which available taxonomic fields are retained: all available fields (`"all"`), Kingdom and Class when supplied (`"some"`), or none (`"none"`). The summary endpoint supplies Kingdom only, so `"some"` returns Kingdom without Class; `"all"` retrieves the missing ranks from each full assessment, which takes longer for large lists (see `limit` and `wait_time`). The taxon ID, assessment ID, and scientific name are always returned.
 
 ``` {r, eval = FALSE}
 

@@ -81,7 +81,7 @@ threats_par <-
         }
         df
       })
-      Sys.sleep(sample(stats::rnorm(100, sleep_dur, 0.1), 1))
+      Sys.sleep(max(0, stats::rnorm(1, sleep_dur, 0.1)))
       df
     }
     df <- do.call("cbind", ret)

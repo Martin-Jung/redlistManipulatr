@@ -2,8 +2,7 @@
 # redlistManipulatr
 
 <!-- badges: start -->
-[![Travis build status](https://travis-ci.com/matthewlewis896/redlistManipulatr.svg?branch=master)](https://travis-ci.com/matthewlewis896/redlistManipulatr)
-[![AppVeyor build status](https://ci.appveyor.com/api/projects/status/github/matthewlewis896/redlistManipulatr?branch=master&svg=true)](https://ci.appveyor.com/project/matthewlewis896/redlistManipulatr)
+[![R-CMD-check](https://github.com/Martin-Jung/redlistManipulatr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/Martin-Jung/redlistManipulatr/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 `redlistManipulatr` provides functions for retrieving and manipulating IUCN Red List habitat, elevation, threat, and population data.
